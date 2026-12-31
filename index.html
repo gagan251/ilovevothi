@@ -37,13 +37,19 @@ h1{background:linear-gradient(100deg,#fff3d6 30%,#ffc46b 45%,#ff8fa3 55%,#fff3d6
 #s3 h1{text-shadow:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .row button{padding:13px 20px;font-size:14px}
+.env{position:relative;width:104px;height:70px;border-radius:10px;background:#f7dfc4;box-shadow:0 0 34px #ffb36b88;flex:none;animation:float 3.5s ease-in-out infinite}
+.env::before{content:'';position:absolute;inset:0;background:#e9c39f;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .7s}
+.env::after{content:'♥';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;line-height:30px;border-radius:50%;background:#c9324e;color:#fff;transition:opacity .3s}
+.env.open::before{transform:rotateX(180deg)}.env.open::after{opacity:0}
+@keyframes float{50%{translate:0 -8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
-<section class="scr" id="s1" style="gap:14px;padding-top:18vh">
+<section class="scr" id="s1" style="gap:14px;padding-top:10vh">
+  <div class="env" id="env" aria-hidden="true"></div>
   <p>Có một lá thư dành riêng cho em 💌</p>
   <h1>Gửi cô gái<br>đáng yêu của anh</h1>
   <p id="cd" style="opacity:.85;min-height:1.6em"></p>
@@ -81,7 +87,7 @@ const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motio
 const c=$('sky'),x=c.getContext('2d');let W,H,i=0,finale=false,lan=[],fw=[],stars=[],t=0;
 const bg=Array.from({length:140},()=>[Math.random(),Math.random()*.75,Math.random()*1.4+.3,Math.random()*6]);
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',size);size();
+addEventListener('resize',()=>{size();if(finale)write2027()});size();
 
 function heart(k){return pt([0,.95,2.1,Math.PI,-2.1,-.95][k])}
 function pt(a){const s=Math.min(W,H*.8)/46;
@@ -111,6 +117,24 @@ function lake(y){const g=x.createLinearGradient(0,y,0,H);g.addColorStop(0,'#5a2a
  x.globalAlpha=1}
 function mirror(px,py,y,a){const ry=2*y-py;if(ry>H||ry<y)return;x.globalAlpha=a;
  for(let k=-2;k<=2;k++)glow(px+Math.sin(t/15+k*1.7)*4,ry+k*6,9,'#ffb35a');x.globalAlpha=1}
+let sp=[];
+function spark(px,py,n){if(calm)return;for(let k=0;k<n;k++){const a=Math.random()*7,v=Math.random()*2.4;sp.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.4,l:1,s:2+Math.random()*4})}}
+addEventListener('pointerdown',e=>spark(e.clientX,e.clientY,14));
+addEventListener('pointermove',e=>spark(e.clientX,e.clientY,1));
+function star4(a,b,r){x.beginPath();x.moveTo(a,b-r);x.quadraticCurveTo(a,b,a+r,b);x.quadraticCurveTo(a,b,a,b+r);x.quadraticCurveTo(a,b,a-r,b);x.quadraticCurveTo(a,b,a,b-r);x.fill()}
+function aurora(){x.save();x.globalCompositeOperation='lighter';
+ [['80,255,190',.17,0],['150,110,255',.25,2],['255,110,170',.33,4]].forEach(([c,h,o])=>{
+  for(let a=0;a<W;a+=6){const y=H*h+Math.sin(a/110+t/130+o)*34+Math.sin(a/47-t/90+o)*14,len=70+40*Math.sin(a/63+t/70+o);
+   const g=x.createLinearGradient(0,y-len,0,y+18);g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(.8,`rgba(${c},.11)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(a,y-len,6,len+18)}});x.restore()}
+function flower(a,b,r){x.fillStyle='#ffa8c2';for(let k=0;k<5;k++){const q=k*1.2566+a;x.beginPath();x.ellipse(a+Math.cos(q)*r*.6,b+Math.sin(q)*r*.6,r*.62,r*.45,q,0,7);x.fill()}x.fillStyle='#ffe08a';disc(a,b,r*.25)}
+function branch(){const u=Math.min(W,H)/375,sw=Math.sin(t/80)*.015;x.save();x.translate(W,H*.57);x.rotate(sw);x.scale(u*.85,u*.85);x.strokeStyle='#2a1226';x.lineCap='round';
+ const line=(w,a,b,c,d,e,f)=>{x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(c,d,e,f);x.stroke()};
+ line(9,10,30,-30,0,-75,8);line(5,-40,8,-55,-22,-52,-40);line(3,-72,8,-90,20,-108,14);
+ for(const[a,b,r]of[[-75,6,9],[-52,-40,8],[-108,14,7],[-35,9,7],[-55,-20,6],[-90,19,6],[-16,19,10]])flower(a,b,r);x.restore()}
+let dots=[];
+function write2027(){const o=document.createElement('canvas');o.width=240;o.height=80;const q=o.getContext('2d');q.font="600 76px BV,sans-serif";q.textAlign='center';q.textBaseline='middle';q.fillText('2027',120,42);
+ const d=q.getImageData(0,0,240,80).data,s=Math.min(W,H*.8)/46,k=s*22/240;dots=[];
+ for(let b=0;b<80;b+=4)for(let a=0;a<240;a+=4)if(d[(b*240+a)*4+3]>128){const tx=W/2+(a-120)*k,ty=H*.27-s+(b-40)*k;dots.push({x:calm?tx:Math.random()*W,y:calm?ty:H*.64,tx,ty,p:Math.random()*7})}}
 function burst(){const px=W*(.12+Math.random()*.76),py=H*(.08+Math.random()*.35),h=[345,20,45,300,190][Math.random()*5|0];
  for(let k=0;k<64;k++){const a=k/64*6.283,v=1+Math.random()*2.6;fw.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}}
 
@@ -119,6 +143,7 @@ function draw(){t++;
  x.fillStyle=g;x.fillRect(0,0,W,H);
  for(const[a,b,r,p]of bg){x.globalAlpha=.45+.45*Math.sin(t/40+p);x.fillStyle='#fff';x.beginPath();x.arc(a*W,b*H,r,0,7);x.fill()}
  x.globalAlpha=1;moon();
+ aurora();
  const hz=H*.64;
  if(!calm&&t%260<40){const k=t%260,sx=W*(.9-((t/260|0)*.23%.5))-k*6,sy=H*.06+k*3;const lg=x.createLinearGradient(sx,sy,sx+70,sy-35);lg.addColorStop(0,'#fff');lg.addColorStop(1,'transparent');x.strokeStyle=lg;x.lineWidth=2;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+70,sy-35);x.stroke()}
  for(const f of far){if(!calm){f.y-=f.v;if(f.y<-.05){f.y=1;f.x=Math.random()}}const py=f.y*hz,px=f.x*W+Math.sin(t/90+f.s)*10;x.globalAlpha=.6;lantern(px,py,f.s);x.globalAlpha=1}
@@ -136,6 +161,9 @@ function draw(){t++;
  fw=fw.filter(f=>{f.x+=f.vx;f.y+=f.vy;f.vx*=.975;f.vy=f.vy*.975+.025;f.l-=.012;if(f.l<=0)return false;
   x.fillStyle=`hsla(${f.h},100%,70%,${f.l})`;x.beginPath();x.arc(f.x,f.y,2,0,7);x.fill();return true});
  if(finale&&!calm)for(const p of petals){p.y+=p.v;if(p.y>1.05)p.y=-.05;x.save();x.translate(p.x*W+Math.sin(t/40+p.p)*22,p.y*H);x.rotate(t/50+p.p);x.fillStyle='#ff9db5bb';x.beginPath();x.ellipse(0,0,p.s,p.s*.55,0,0,7);x.fill();x.restore()}
+ branch();
+ if(finale)for(const d of dots){d.x+=(d.tx-d.x)*.035;d.y+=(d.ty-d.y)*.035;x.fillStyle='#ffe3a1';x.globalAlpha=.7+.3*Math.sin(t/9+d.p);disc(d.x,d.y,1.9);x.globalAlpha=1}
+ sp=sp.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.02;p.l-=.022;if(p.l<=0)return false;x.fillStyle=`rgba(255,220,160,${p.l})`;star4(p.x,p.y,p.s*p.l*1.6);return true});
  requestAnimationFrame(draw)}
 draw();
 
@@ -160,11 +188,12 @@ function card(){const m=$('msg');m.textContent='';(i?P[i-1]:'Chạm nút bên d�
  m.classList.remove('in');void m.offsetWidth;m.classList.add('in');
  $('num').textContent=`Đèn đã thả: ${i} / ${P.length}`;
  $('next').textContent=i==0?'🏮 Thả đèn trời':i<P.length?'🏮 Thả chiếc đèn tiếp theo':'💫 Nối những vì sao'}
-function start(){i=0;finale=false;lan=[];fw=[];stars=[];card();show('s2')}
-$('go').onclick=()=>{$('snd').classList.remove('off');music(true);start()};
+function start(){opening=false;dots=[];$('env').classList.remove('open');i=0;finale=false;lan=[];fw=[];stars=[];card();show('s2')}
+let opening=false;$('go').onclick=()=>{if(opening)return;opening=true;$('snd').classList.remove('off');music(true);$('env').classList.add('open');
+ const r=$('env').getBoundingClientRect();spark(r.left+r.width/2,r.top+r.height/2,40);setTimeout(start,calm?0:900)};
 $('next').onclick=()=>{if(busy)return;
  if(i<P.length){lan.push({k:i,p:0});i++;card();busy=true;setTimeout(()=>busy=false,900)}
- else{stars=[0,1,2,3,4,5];lan=[];finale=true;show('s3');for(let k=0;k<3;k++)setTimeout(burst,k*300)}};
+ else{stars=[0,1,2,3,4,5];lan=[];finale=true;show('s3');write2027();for(let k=0;k<3;k++)setTimeout(burst,k*300)}};
 for(const s of P){const p=document.createElement('p');p.textContent=s;p.style.marginBottom='14px';$('full').append(p)}
 $('read').onclick=()=>$('s4').classList.remove('off');
 $('close').onclick=()=>$('s4').classList.add('off');
